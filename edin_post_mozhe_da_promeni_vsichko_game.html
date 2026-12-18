@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="bg">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Един пост може да промени всичко</title>
+<style>
+:root{--navy:#172554;--blue:#2563eb;--light:#eff6ff;--ink:#172033;--green:#15803d;--red:#b91c1c;--gold:#f59e0b}
+*{box-sizing:border-box} body{margin:0;font-family:Arial,sans-serif;background:linear-gradient(135deg,#dbeafe,#f5f3ff);color:var(--ink);min-height:100vh;display:grid;place-items:center;padding:20px}
+.game{width:min(900px,100%);background:#fff;border-radius:24px;box-shadow:0 18px 55px #1e3a8a25;overflow:hidden}
+header{background:linear-gradient(110deg,#1e3a8a,#2563eb);color:white;padding:22px 28px}
+header h1{margin:0;font-size:clamp(23px,4vw,34px)}header p{margin:8px 0 0;opacity:.9}
+main{padding:clamp(20px,4vw,36px)}.screen{display:none}.screen.active{display:block}
+.hero{font-size:64px;text-align:center;margin:8px 0}.lead{text-align:center;font-size:19px;line-height:1.5}
+.panel{background:var(--light);border:1px solid #bfdbfe;border-radius:16px;padding:18px;margin:20px 0;line-height:1.6}
+button{border:0;border-radius:12px;padding:13px 20px;font-size:16px;font-weight:700;cursor:pointer;background:var(--blue);color:white;transition:.15s}
+button:hover{filter:brightness(.92);transform:translateY(-1px)}button.secondary{background:#e2e8f0;color:#1e293b}button.choice{display:block;width:100%;text-align:left;background:#f8fafc;color:#172033;border:2px solid #dbeafe;margin:12px 0;padding:16px;line-height:1.4}button.choice:hover{background:#eff6ff;border-color:#60a5fa}
+.actions{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;margin-top:22px}
+.topline{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+.pill{background:#dbeafe;color:#1e40af;border-radius:99px;padding:8px 13px;font-weight:700}
+.progress{height:10px;background:#e2e8f0;border-radius:99px;overflow:hidden;margin:12px 0 22px}.bar{height:100%;background:#22c55e;width:0%;transition:width .3s}
+.scene{font-size:42px;text-align:center;margin:10px}.question{font-size:22px;line-height:1.4;font-weight:700;margin:14px 0}
+.feedback{border-radius:14px;padding:16px;margin-top:16px;line-height:1.55;display:none}.feedback.show{display:block}.good{background:#dcfce7;border:1px solid #86efac}.bad{background:#fee2e2;border:1px solid #fca5a5}.neutral{background:#fef3c7;border:1px solid #fcd34d}
+.small{color:#64748b;font-size:14px;line-height:1.5}.scorebig{font-size:52px;font-weight:800;text-align:center;color:#1d4ed8}.ending{text-align:center;font-size:19px;line-height:1.6}
+footer{padding:14px 24px;background:#f8fafc;color:#64748b;text-align:center;font-size:13px}
+@media(max-width:520px){main{padding:18px}button{width:100%}.actions{flex-direction:column}}
+</style>
+</head>
+<body>
+<div class="game">
+<header><h1>📱 Един пост може да промени всичко</h1><p>Интерактивна игра за онлайн уважение, лични данни и отговорно поведение</p></header>
+<main>
+<section id="intro" class="screen active">
+<div class="hero">🏫 📖 📲</div>
+<h2 style="text-align:center">Случката в училищния двор</h2>
+<p class="lead">Алекс публикува тайно снимка на съученика си Мартин с подигравателен текст. Какво ще се случи след това?</p>
+<div class="panel"><b>Твоята мисия:</b> вземай решения, които защитават личното пространство и достойнството на хората. Събери възможно най-много точки и помогни ситуацията да завърши по добър начин.</div>
+<h3>Как се играе?</h3>
+<ul>
+<li>Прочети всяка ситуация внимателно.</li>
+<li>Избери едно от трите възможни действия.</li>
+<li>След всеки избор ще получиш обяснение и точки.</li>
+<li>Играта има 5 ситуации. Максималният резултат е 100 точки.</li>
+<li>Накрая ще видиш резултата и послание.</li>
+</ul>
+<p class="small">Няма ограничение във времето. Можеш да играеш отново, за да подобриш резултата си.</p>
+<div class="actions"><button onclick="startGame()">▶ Започни играта</button></div>
+</section>
+<section id="play" class="screen">
+<div class="topline"><span class="pill" id="stepLabel">Ситуация 1 от 5</span><span class="pill">⭐ Точки: <span id="score">0</span></span></div>
+<div class="progress"><div class="bar" id="bar"></div></div>
+<div class="scene" id="scene">📸</div>
+<div class="question" id="question"></div>
+<div id="choices"></div>
+<div id="feedback" class="feedback"></div>
+<div class="actions" id="nextWrap" style="display:none"><button onclick="nextStep()">Продължи →</button></div>
+</section>
+<section id="end" class="screen">
+<div class="hero" id="endEmoji">🏆</div>
+<h2 style="text-align:center">Край на играта!</h2>
+<div class="scorebig"><span id="finalScore">0</span>/100</div>
+<p class="ending" id="endText"></p>
+<div class="panel"><b>Запомни:</b> Преди да снимаш, публикуваш или споделяш съдържание с друг човек, помисли за неговото съгласие, личното му пространство и възможните последици.</div>
+<div class="actions"><button onclick="startGame()">↻ Играй отново</button></div>
+</section>
+</main>
+<footer>Образователна игра • Бъди отговорен онлайн!</footer>
+</div>
+<script>
+const questions = [
+{icon:"📸",q:"Алекс вижда Мартин да чете сам в училищния двор. Какво е най-добре да направи, ако иска да го снима?",a:[
+["Да го снима тайно – снимката е просто шега.",0,"Снимането без знанието на човека нарушава личното му пространство. Дори да изглежда безобидно, снимката може да го засегне."],
+["Да попита Мартин дали е съгласен да бъде сниман.",20,"Правилно! Съгласието е важно. Всеки има право да решава дали и как да бъде сниман."],
+["Да помоли приятел да го снима вместо него.",0,"Това не решава проблема. Важно е Мартин да знае и да даде съгласие, независимо кой държи телефона."]
+]},
+{icon:"📱",q:"Алекс вече е направил снимката без разрешение. Какво трябва да направи преди да я публикува?",a:[
+["Да я качи с подигравателен надпис, за да събере харесвания.",0,"Харесванията не оправдават унижението на друг човек. Подигравателният текст може да доведе до обида и тормоз."],
+["Да я изпрати първо само на близките си приятели.",5,"И това е споделяне без съгласие. Снимката може лесно да бъде препратена и да достигне до много хора."],
+["Да не я публикува и да изтрие снимката, ако Мартин не е съгласен.",20,"Отговорен избор! Не публикувай чужда снимка без разрешение. Уважението е по-важно от реакциите в мрежата."]
+]},
+{icon:"💬",q:"Публикацията вече е онлайн. Под нея се появяват подигравателни коментари. Как реагираш като свидетел?",a:[
+["Добавяш още шеги, за да станеш част от компанията.",0,"Това насърчава онлайн тормоза и може да нарани Мартин още повече."],
+["Не харесваш и не споделяш публикацията; подкрепяш Мартин и съобщаваш за обидното съдържание.",20,"Отлично! Не разпространяваш съдържанието, подкрепяш засегнатия и използваш възможностите за сигнализиране."],
+["Препращаш публикацията в друг класен чат, за да видят всички.",0,"Така увеличаваш аудиторията и вредата. Дори с намерение да покажеш проблема, не разпространявай унизителното съдържание."]
+]},
+{icon:"🤝",q:"Мартин разбира за снимката и е разстроен. Какво е най-подходящото действие на Алекс?",a:[
+["Да каже: „Това беше само шега, не преувеличавай.“",0,"Това омаловажава чувствата на Мартин и прехвърля вината върху него."],
+["Да се извини искрено, да премахне публикацията и да помоли споделилите я да я изтрият.",20,"Това е отговорна стъпка. Извинението трябва да бъде последвано от конкретни действия за ограничаване на вредата."],
+["Да изтрие публикацията, без да разговаря с Мартин и без да поеме отговорност.",10,"Изтриването помага, но е важно Алекс да признае грешката си и да се извини."]
+]},
+{icon:"🛡️",q:"Какво правило трябва да запомнят всички ученици за снимките и публикациите в интернет?",a:[
+["Щом снимката е направена в училище, всеки може да я публикува.",0,"Не е вярно. Мястото на снимане не отменя правото на личен живот и уважение."],
+["Публикувам само когато съдържанието е забавно и ще събере много харесвания.",0,"Популярността не е критерий за правилно поведение. Важно е дали съдържанието е споделено с разрешение и без да наранява."],
+["Мисля преди да публикувам, искам съгласие и не споделям съдържание, което унижава друг човек.",20,"Точно така! Това е основата на отговорното дигитално поведение."]
+]}
+];
+let index=0,points=0,answered=false;
+function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));document.getElementById(id).classList.add('active')}
+function startGame(){index=0;points=0;document.getElementById('score').textContent=points;show('play');render()}
+function render(){
+ answered=false;let q=questions[index];
+ document.getElementById('stepLabel').textContent=`Ситуация ${index+1} от ${questions.length}`;
+ document.getElementById('bar').style.width=(index/questions.length*100)+'%';
+ document.getElementById('scene').textContent=q.icon;
+ document.getElementById('question').textContent=q.q;
+ document.getElementById('feedback').className='feedback';document.getElementById('feedback').textContent='';
+ document.getElementById('nextWrap').style.display='none';
+ let box=document.getElementById('choices');box.innerHTML='';
+ q.a.forEach((a,i)=>{let b=document.createElement('button');b.className='choice';b.textContent=String.fromCharCode(65+i)+'. '+a[0];b.onclick=()=>choose(i);box.appendChild(b)});
+}
+function choose(i){
+ if(answered)return;answered=true;let a=questions[index].a[i];points+=a[1];document.getElementById('score').textContent=points;
+ document.querySelectorAll('.choice').forEach((b,j)=>{b.disabled=true;if(j===i)b.style.borderColor=a[1]>=20?'#22c55e':'#f87171'});
+ let f=document.getElementById('feedback');f.className='feedback show '+(a[1]>=20?'good':a[1]>0?'neutral':'bad');
+ f.innerHTML='<b>'+(a[1]>=20?'✓ Добър избор!':a[1]>0?'△ Частично правилно.':'✕ Помисли отново.')+'</b><br>'+a[2]+'<br><b>Получаваш '+a[1]+' точки.</b>';
+ document.getElementById('nextWrap').style.display='flex';
+}
+function nextStep(){index++;if(index<questions.length){render()}else{finish()}}
+function finish(){
+ document.getElementById('bar').style.width='100%';document.getElementById('finalScore').textContent=points;
+ let e,t;
+ if(points>=80){e='🏆';t='Прекрасно! Ти си дигитално отговорен приятел. Знаеш как да уважаваш личното пространство и да реагираш при онлайн тормоз.'}
+ else if(points>=50){e='🌟';t='Добра работа! Познаваш важните правила, но има още какво да научиш. Помни: първо мисли, после публикувай.'}
+ else{e='💡';t='Всяка грешка е възможност да научиш нещо. Опитай отново и избирай действия, които защитават достойнството на другите.'}
+ document.getElementById('endEmoji').textContent=e;document.getElementById('endText').textContent=t;show('end');
+}
+</script>
+</body>
+</html>
